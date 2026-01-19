@@ -32,6 +32,7 @@
 A complete **Task Manager Backend API** built with Node.js, Express, and MongoDB. The system allows users to register, authenticate, and manage tasks with role-based access control.
 
 ### Key Objectives Achieved:
+
 - User authentication using JWT (JSON Web Tokens)
 - Password security using Bcrypt hashing
 - Task CRUD operations (Create, Read, Update, Delete)
@@ -43,6 +44,7 @@ A complete **Task Manager Backend API** built with Node.js, Express, and MongoDB
 - GitHub deployment
 
 ### Project Status:
+
 - ✅ Development Complete
 - ✅ MongoDB Connected
 - ✅ Server Running on Port 5000
@@ -158,15 +160,18 @@ A complete **Task Manager Backend API** built with Node.js, Express, and MongoDB
 **Objective**: Initialize Node.js project and install dependencies
 
 **Commands Run**:
+
 ```bash
 npm init -y
 npm install express mongoose bcryptjs jsonwebtoken dotenv cors nodemon
 ```
 
 **Files Created/Modified**:
+
 - `package.json` - Project configuration with scripts
 
 **Key Dependencies**:
+
 - express: Web framework
 - mongoose: MongoDB ODM
 - bcryptjs: Password hashing
@@ -176,6 +181,7 @@ npm install express mongoose bcryptjs jsonwebtoken dotenv cors nodemon
 - nodemon: Development auto-reload
 
 **NPM Scripts Added**:
+
 ```json
 {
   "start": "node server.js",
@@ -184,6 +190,7 @@ npm install express mongoose bcryptjs jsonwebtoken dotenv cors nodemon
 ```
 
 **Verification**:
+
 ```bash
 npm install # Installs all dependencies
 node --version # Verify Node.js installed (v20+)
@@ -196,6 +203,7 @@ node --version # Verify Node.js installed (v20+)
 **Objective**: Create scalable directory organization
 
 **Directory Tree Created**:
+
 ```
 task-manager-backend/
 ├── src/
@@ -224,6 +232,7 @@ task-manager-backend/
 ```
 
 **Why This Structure?**
+
 - **src/config**: Database and configuration files
 - **src/models**: Mongoose schemas
 - **src/controllers**: Business logic
@@ -233,6 +242,7 @@ task-manager-backend/
 - **Separation of Concerns**: Each file has single responsibility
 
 **Files Created**:
+
 1. `server.js` - Entry point, starts Express server
 2. `app.js` - Express app configuration
 3. `.env` - Environment variables (secure)
@@ -245,6 +255,7 @@ task-manager-backend/
 **Objective**: Connect to MongoDB Atlas
 
 **MongoDB Atlas Setup**:
+
 1. Create account at mongodb.com
 2. Create free cluster
 3. Add user credentials
@@ -254,8 +265,9 @@ task-manager-backend/
 **File Created**: `src/config/database.js`
 
 **Code Implementation**:
+
 ```javascript
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const connectDB = async () => {
   try {
@@ -263,13 +275,13 @@ const connectDB = async () => {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
-    
-    console.log('✅ MongoDB Connected: ' + conn.connection.host);
-    console.log('📊 Database: ' + conn.connection.name);
-    
+
+    console.log("✅ MongoDB Connected: " + conn.connection.host);
+    console.log("📊 Database: " + conn.connection.name);
+
     return conn;
   } catch (error) {
-    console.error('❌ MongoDB Connection Error:', error.message);
+    console.error("❌ MongoDB Connection Error:", error.message);
   }
 };
 
@@ -277,12 +289,14 @@ module.exports = connectDB;
 ```
 
 **Key Points**:
+
 - Async function for non-blocking connection
 - Error handling for failed connections
 - Logs connection details for verification
 - Connection listeners for disconnect events
 
 **Environment Variables** (.env):
+
 ```
 MONGO_URI=mongodb+srv://user:password@cluster.mongodb.net/task-manager
 PORT=5000
@@ -292,6 +306,7 @@ JWT_EXPIRE=7d
 ```
 
 **Connection Verification**:
+
 - Server logs: "✅ MongoDB Connected: ac-qdmjinm-shard-00-01.imrdxyn.mongodb.net"
 - Database name: "task-manager"
 - Collections created automatically on first insert
@@ -305,6 +320,7 @@ JWT_EXPIRE=7d
 #### 4.1 User Model (src/models/User.js)
 
 **Schema Fields**:
+
 ```javascript
 {
   name: {
@@ -338,31 +354,35 @@ JWT_EXPIRE=7d
 ```
 
 **Password Hashing (Pre-save Hook)**:
+
 ```javascript
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) {
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) {
     next();
   }
-  
+
   const salt = await bcrypt.genSalt(10); // 10 salt rounds
   this.password = await bcrypt.hash(this.password, salt);
 });
 ```
 
 **Security Features**:
+
 - Bcrypt 10 salt rounds (industry standard)
 - Password never stored in plain text
 - Password field excluded from queries by default (select: false)
 - Only hashed password stored in database
 
 **Password Verification Method**:
+
 ```javascript
-userSchema.methods.matchPassword = async function(enteredPassword) {
+userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 ```
 
 **How it works**:
+
 1. User enters password: "myPassword123"
 2. Bcrypt hashes it: "$2b$10$..."
 3. On login, bcrypt compares entered password with stored hash
@@ -371,29 +391,30 @@ userSchema.methods.matchPassword = async function(enteredPassword) {
 #### 4.2 JWT Token Helper (src/utils/jwtHelper.js)
 
 **Token Generation**:
+
 ```javascript
 const generateToken = (userId) => {
-  return jwt.sign(
-    { id: userId },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRE || '7d' }
-  );
+  return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRE || "7d",
+  });
 };
 ```
 
 **Token Structure**:
+
 - **Header**: { alg: 'HS256', typ: 'JWT' }
 - **Payload**: { id: userId }
 - **Signature**: HMAC(header + payload, secret)
 - **Expiration**: 7 days
 
 **Token Verification**:
+
 ```javascript
 const verifyToken = (token) => {
   try {
     return jwt.verify(token, process.env.JWT_SECRET);
   } catch (error) {
-    throw new Error('Invalid or expired token');
+    throw new Error("Invalid or expired token");
   }
 };
 ```
@@ -401,6 +422,7 @@ const verifyToken = (token) => {
 #### 4.3 Authentication Controller (src/controllers/authController.js)
 
 **Register Endpoint**:
+
 ```
 POST /api/v1/auth/register
 Body: { email, password, name }
@@ -408,6 +430,7 @@ Returns: { token, user }
 ```
 
 **Process**:
+
 1. Validate input (email, password, name)
 2. Check if user already exists
 3. Create user document (password auto-hashed)
@@ -415,6 +438,7 @@ Returns: { token, user }
 5. Return token and user data
 
 **Login Endpoint**:
+
 ```
 POST /api/v1/auth/login
 Body: { email, password }
@@ -422,12 +446,14 @@ Returns: { token }
 ```
 
 **Process**:
+
 1. Find user by email
 2. Verify password using bcrypt.compare()
 3. Generate new JWT token
 4. Return token
 
 **Get Profile Endpoint** (Protected):
+
 ```
 GET /api/v1/auth/me
 Header: Authorization: Bearer <token>
@@ -435,6 +461,7 @@ Returns: { user }
 ```
 
 **Process**:
+
 1. Verify JWT token (done by middleware)
 2. Fetch user from database
 3. Return user profile
@@ -450,53 +477,56 @@ Returns: { user }
 **Purpose**: Verify JWT token and attach user info to request
 
 **authenticate() Function**:
+
 ```javascript
 const authenticate = async (req, res, next) => {
   try {
     // Extract token from header: "Authorization: Bearer <token>"
-    const token = req.headers.authorization?.split(' ')[1];
-    
+    const token = req.headers.authorization?.split(" ")[1];
+
     if (!token) {
       return res.status(401).json({
         success: false,
-        message: 'No token provided'
+        message: "No token provided",
       });
     }
-    
+
     // Verify token
     const decoded = jwtHelper.verifyToken(token);
-    
+
     // Attach userId to request
     req.userId = decoded.id;
-    
+
     // Fetch user and attach to request
     const user = await User.findById(decoded.id);
     req.userRole = user.role;
-    
+
     next();
   } catch (error) {
     res.status(401).json({
       success: false,
-      message: 'Invalid token'
+      message: "Invalid token",
     });
   }
 };
 ```
 
 **Token Extraction Process**:
+
 1. Header: `Authorization: Bearer eyJhbGciOiJIUzI1NiIs...`
 2. Split by space: `['Bearer', 'eyJhbGciOiJIUzI1NiIs...']`
 3. Get second element: token
 4. Verify using JWT secret
 
 **requireRole() Function** (RBAC):
+
 ```javascript
 const requireRole = (allowedRoles) => {
   return (req, res, next) => {
     if (!allowedRoles.includes(req.userRole)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied'
+        message: "Access denied",
       });
     }
     next();
@@ -505,8 +535,9 @@ const requireRole = (allowedRoles) => {
 ```
 
 **Usage in Routes**:
+
 ```javascript
-router.delete('/:id', authenticate, requireRole(['admin']), controller);
+router.delete("/:id", authenticate, requireRole(["admin"]), controller);
 ```
 
 #### 5.2 Error Handler Middleware (src/middleware/errorHandler.js)
@@ -514,49 +545,52 @@ router.delete('/:id', authenticate, requireRole(['admin']), controller);
 **Purpose**: Catch and format all errors consistently
 
 **Error Handling Strategy**:
+
 ```javascript
 const errorHandler = (err, req, res, next) => {
   let error = { ...err };
   error.message = err.message;
-  
+
   // Mongoose Validation Error
-  if (err.name === 'ValidationError') {
-    const message = Object.values(err.errors).map(val => val.message);
+  if (err.name === "ValidationError") {
+    const message = Object.values(err.errors).map((val) => val.message);
     error = { message, statusCode: 400 };
   }
-  
+
   // Mongoose Duplicate Key
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue)[0];
     error = { message: `${field} already exists`, statusCode: 409 };
   }
-  
+
   // JWT Errors
-  if (err.name === 'JsonWebTokenError') {
-    error = { message: 'Invalid token', statusCode: 401 };
+  if (err.name === "JsonWebTokenError") {
+    error = { message: "Invalid token", statusCode: 401 };
   }
-  
+
   res.status(error.statusCode || 500).json({
     success: false,
-    message: error.message || 'Server Error',
-    timestamp: new Date().toISOString()
+    message: error.message || "Server Error",
+    timestamp: new Date().toISOString(),
   });
 };
 ```
 
 **Error Types Handled**:
+
 - **ValidationError (400)**: Schema validation failed
 - **Duplicate Key (409)**: Unique constraint violation
 - **JWT Errors (401)**: Token invalid/expired
 - **Default (500)**: Server errors
 
 **Middleware Order in app.js**:
+
 ```javascript
-app.use(express.json());           // Parse JSON
-app.use(cors());                    // Enable CORS
-app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/tasks', taskRoutes);
-app.use(errorHandler);              // Must be LAST
+app.use(express.json()); // Parse JSON
+app.use(cors()); // Enable CORS
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/tasks", taskRoutes);
+app.use(errorHandler); // Must be LAST
 ```
 
 ---
@@ -568,6 +602,7 @@ app.use(errorHandler);              // Must be LAST
 #### 6.1 Task Model (src/models/Task.js)
 
 **Schema Design**:
+
 ```javascript
 {
   title: {
@@ -601,12 +636,14 @@ app.use(errorHandler);              // Must be LAST
 ```
 
 **Indexes Created**:
+
 ```javascript
-taskSchema.index({ userId: 1 });      // Fast user task lookup
-taskSchema.index({ status: 1 });      // Fast status filtering
+taskSchema.index({ userId: 1 }); // Fast user task lookup
+taskSchema.index({ status: 1 }); // Fast status filtering
 ```
 
 **Why Indexes?**
+
 - userId index: Queries by user (getTasks) ~100x faster
 - status index: Filtering by status ~50x faster
 - MongoDB uses B-tree indexes
@@ -614,6 +651,7 @@ taskSchema.index({ status: 1 });      // Fast status filtering
 #### 6.2 Task Controller (src/controllers/taskController.js)
 
 **CREATE TASK**:
+
 ```
 POST /api/v1/tasks
 Body: { title, description, status, priority, dueDate }
@@ -621,25 +659,26 @@ Returns: Created task
 ```
 
 **Code**:
+
 ```javascript
 const createTask = async (req, res) => {
   try {
     const { title, description, status, priority, dueDate } = req.body;
-    
+
     const task = new Task({
       title,
       description,
-      status: status || 'pending',
-      priority: priority || 'medium',
+      status: status || "pending",
+      priority: priority || "medium",
       dueDate,
-      userId: req.userId  // From JWT
+      userId: req.userId, // From JWT
     });
-    
+
     await task.save();
-    
+
     res.status(201).json({
       success: true,
-      data: task
+      data: task,
     });
   } catch (error) {
     next(error);
@@ -648,31 +687,35 @@ const createTask = async (req, res) => {
 ```
 
 **READ TASKS** (with filtering):
+
 ```
 GET /api/v1/tasks?status=pending&priority=high&sort=-createdAt
 Returns: Array of tasks
 ```
 
 **Code**:
+
 ```javascript
 const getTasks = async (req, res) => {
   try {
     const { status, priority, sort } = req.query;
-    
+
     // Build filter object
     const filter = { userId: req.userId };
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
-    
+
     // Query with filters and sorting
     const tasks = await Task.find(filter)
-      .sort(sort ? { [sort.replace('-', '')]: sort.includes('-') ? -1 : 1 } : {})
+      .sort(
+        sort ? { [sort.replace("-", "")]: sort.includes("-") ? -1 : 1 } : {},
+      )
       .exec();
-    
+
     res.json({
       success: true,
       count: tasks.length,
-      data: tasks
+      data: tasks,
     });
   } catch (error) {
     next(error);
@@ -681,25 +724,27 @@ const getTasks = async (req, res) => {
 ```
 
 **READ SINGLE TASK**:
+
 ```
 GET /api/v1/tasks/:id
 Returns: Single task (only if owned by user)
 ```
 
 **Authorization Check**:
+
 ```javascript
 const getTaskById = async (req, res) => {
   try {
     const task = await Task.findById(req.params.id);
-    
+
     // Check ownership
     if (task.userId.toString() !== req.userId) {
       return res.status(403).json({
         success: false,
-        message: 'Not authorized'
+        message: "Not authorized",
       });
     }
-    
+
     res.json({ success: true, data: task });
   } catch (error) {
     next(error);
@@ -708,6 +753,7 @@ const getTaskById = async (req, res) => {
 ```
 
 **UPDATE TASK**:
+
 ```
 PUT /api/v1/tasks/:id
 Body: { title, description, status, priority, dueDate }
@@ -715,26 +761,27 @@ Returns: Updated task
 ```
 
 **Code**:
+
 ```javascript
 const updateTask = async (req, res) => {
   try {
     let task = await Task.findById(req.params.id);
-    
+
     // Authorization
     if (task.userId.toString() !== req.userId) {
       return res.status(403).json({
         success: false,
-        message: 'Not authorized'
+        message: "Not authorized",
       });
     }
-    
+
     // Update allowed fields
     task = await Task.findByIdAndUpdate(
       req.params.id,
       { $set: req.body },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
-    
+
     res.json({ success: true, data: task });
   } catch (error) {
     next(error);
@@ -743,30 +790,32 @@ const updateTask = async (req, res) => {
 ```
 
 **DELETE TASK**:
+
 ```
 DELETE /api/v1/tasks/:id
 Returns: Success message
 ```
 
 **Code**:
+
 ```javascript
 const deleteTask = async (req, res) => {
   try {
     const task = await Task.findById(req.params.id);
-    
+
     // Authorization
     if (task.userId.toString() !== req.userId) {
       return res.status(403).json({
         success: false,
-        message: 'Not authorized'
+        message: "Not authorized",
       });
     }
-    
+
     await Task.findByIdAndDelete(req.params.id);
-    
+
     res.json({
       success: true,
-      message: 'Task deleted'
+      message: "Task deleted",
     });
   } catch (error) {
     next(error);
@@ -775,29 +824,33 @@ const deleteTask = async (req, res) => {
 ```
 
 **TASK STATISTICS**:
+
 ```
 GET /api/v1/tasks/stats/summary
 Returns: Count of tasks by status
 ```
 
 **Code** (MongoDB Aggregation):
+
 ```javascript
 const getTaskStats = async (req, res) => {
   try {
     const stats = await Task.aggregate([
       { $match: { userId: new mongoose.Types.ObjectId(req.userId) } },
-      { $group: {
-        _id: '$status',
-        count: { $sum: 1 }
-      }}
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+        },
+      },
     ]);
-    
+
     res.json({
       success: true,
       data: {
         total: stats.reduce((sum, s) => sum + s.count, 0),
-        byStatus: stats
-      }
+        byStatus: stats,
+      },
     });
   } catch (error) {
     next(error);
@@ -814,12 +867,13 @@ const getTaskStats = async (req, res) => {
 #### 7.1 Authentication Routes (src/routes/authRoutes.js)
 
 ```javascript
-router.post('/register', authController.register);
-router.post('/login', authController.login);
-router.get('/me', authenticate, authController.getMe);
+router.post("/register", authController.register);
+router.post("/login", authController.login);
+router.get("/me", authenticate, authController.getMe);
 ```
 
 **Endpoints**:
+
 - `POST /api/v1/auth/register` - Public
 - `POST /api/v1/auth/login` - Public
 - `GET /api/v1/auth/me` - Protected (requires token)
@@ -827,17 +881,18 @@ router.get('/me', authenticate, authController.getMe);
 #### 7.2 Task Routes (src/routes/taskRoutes.js)
 
 ```javascript
-router.post('/', authenticate, taskController.createTask);
-router.get('/', authenticate, taskController.getTasks);
-router.get('/stats/summary', authenticate, taskController.getTaskStats);
-router.get('/:id', authenticate, taskController.getTaskById);
-router.put('/:id', authenticate, taskController.updateTask);
-router.delete('/:id', authenticate, taskController.deleteTask);
+router.post("/", authenticate, taskController.createTask);
+router.get("/", authenticate, taskController.getTasks);
+router.get("/stats/summary", authenticate, taskController.getTaskStats);
+router.get("/:id", authenticate, taskController.getTaskById);
+router.put("/:id", authenticate, taskController.updateTask);
+router.delete("/:id", authenticate, taskController.deleteTask);
 ```
 
 **Important**: Stats endpoint MUST come before /:id to avoid routing conflict
 
 **Endpoints**:
+
 - `POST /api/v1/tasks` - Create (protected)
 - `GET /api/v1/tasks` - List (protected)
 - `GET /api/v1/tasks/stats/summary` - Stats (protected)
@@ -848,11 +903,11 @@ router.delete('/:id', authenticate, taskController.deleteTask);
 #### 7.3 App Integration (src/app.js)
 
 ```javascript
-const express = require('express');
-const cors = require('cors');
-const authRoutes = require('./routes/authRoutes');
-const taskRoutes = require('./routes/taskRoutes');
-const errorHandler = require('./middleware/errorHandler');
+const express = require("express");
+const cors = require("cors");
+const authRoutes = require("./routes/authRoutes");
+const taskRoutes = require("./routes/taskRoutes");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
@@ -862,19 +917,19 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
 // Health check
-app.get('/api/v1/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date().toISOString() });
+app.get("/api/v1/health", (req, res) => {
+  res.json({ status: "OK", timestamp: new Date().toISOString() });
 });
 
 // Routes
-app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/tasks', taskRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/tasks", taskRoutes);
 
 // 404 Handler
-app.use('*', (req, res) => {
+app.use("*", (req, res) => {
   res.status(404).json({
     success: false,
-    message: 'Route not found'
+    message: "Route not found",
   });
 });
 
@@ -893,6 +948,7 @@ module.exports = app;
 #### 8.1 Postman Collection
 
 **Features**:
+
 - 10 API endpoints fully configured
 - Environment variables for baseUrl and token
 - Auto-token save functionality
@@ -900,6 +956,7 @@ module.exports = app;
 - Test scripts for validation
 
 **How to Use**:
+
 1. Import Task-Manager-API.postman_collection.json into Postman
 2. Set environment variable: baseUrl = http://localhost:5000/api/v1
 3. Run Register endpoint first to get token
@@ -909,6 +966,7 @@ module.exports = app;
 #### 8.2 API Documentation (README.md)
 
 **Sections**:
+
 - Project overview
 - Features list
 - Tech stack
@@ -924,6 +982,7 @@ module.exports = app;
 **Objective**: Push code to GitHub repository
 
 **Process**:
+
 ```bash
 # Initialize git
 git init
@@ -947,6 +1006,7 @@ git push -u origin main
 **Repository**: https://github.com/GnanaEswarGunturu/task-manager-backend
 
 **Files in Repository**:
+
 - Source code (src/ directory)
 - Configuration files (.env example, .gitignore)
 - Documentation (README.md, API_DESIGN.md)
@@ -959,6 +1019,7 @@ git push -u origin main
 ### STEP 10: Testing & Verification
 
 **Server Status**:
+
 ```
 ✅ Server running on http://localhost:5000
 ✅ MongoDB Connected: ac-qdmjinm-shard-00-01.imrdxyn.mongodb.net
@@ -967,12 +1028,14 @@ git push -u origin main
 ```
 
 **Health Check**:
+
 ```
 GET http://localhost:5000/api/v1/health
 Response: { status: 'OK', timestamp: '2026-01-19T...' }
 ```
 
 **Testing Workflow**:
+
 1. Register a user (POST /auth/register)
 2. Login to get token (POST /auth/login)
 3. Create a task (POST /tasks)
@@ -985,21 +1048,22 @@ Response: { status: 'OK', timestamp: '2026-01-19T...' }
 
 ## Technology Stack
 
-| Component | Technology | Version | Purpose |
-|-----------|-----------|---------|---------|
-| Runtime | Node.js | v20+ | JavaScript runtime |
-| Framework | Express.js | 5.x | Web framework & routing |
-| Database | MongoDB | (Atlas) | NoSQL database |
-| ODM | Mongoose | 9.x | Schema & validation |
-| Auth | JWT | 9.0.3 | Token-based auth |
-| Security | Bcrypt | 6.0.0 | Password hashing |
-| CORS | cors | 2.8.5 | Cross-origin requests |
-| Config | dotenv | 17.2.3 | Environment variables |
-| Dev Tool | nodemon | 3.1.11 | Auto-reload on changes |
+| Component | Technology | Version | Purpose                 |
+| --------- | ---------- | ------- | ----------------------- |
+| Runtime   | Node.js    | v20+    | JavaScript runtime      |
+| Framework | Express.js | 5.x     | Web framework & routing |
+| Database  | MongoDB    | (Atlas) | NoSQL database          |
+| ODM       | Mongoose   | 9.x     | Schema & validation     |
+| Auth      | JWT        | 9.0.3   | Token-based auth        |
+| Security  | Bcrypt     | 6.0.0   | Password hashing        |
+| CORS      | cors       | 2.8.5   | Cross-origin requests   |
+| Config    | dotenv     | 17.2.3  | Environment variables   |
+| Dev Tool  | nodemon    | 3.1.11  | Auto-reload on changes  |
 
 ### Why These Technologies?
 
 **Node.js + Express**:
+
 - Lightweight and fast
 - Non-blocking I/O
 - Large ecosystem
@@ -1007,6 +1071,7 @@ Response: { status: 'OK', timestamp: '2026-01-19T...' }
 - Perfect for REST APIs
 
 **MongoDB + Mongoose**:
+
 - Flexible schema (NoSQL)
 - Scalable to millions of documents
 - Mongoose provides schema validation
@@ -1014,11 +1079,13 @@ Response: { status: 'OK', timestamp: '2026-01-19T...' }
 - Cloud hosting (Atlas) with no setup
 
 **JWT + Bcrypt**:
+
 - JWT: Stateless authentication, no session storage needed
 - Bcrypt: Industry-standard password hashing with salt rounds
 - Secure by default
 
 **dotenv**:
+
 - Separates secrets from code
 - Environment-specific configuration
 - Never commit secrets to version control
@@ -1041,6 +1108,7 @@ Response: { status: 'OK', timestamp: '2026-01-19T...' }
 ```
 
 **Example Document**:
+
 ```json
 {
   "_id": "507f1f77bcf86cd799439011",
@@ -1069,6 +1137,7 @@ Response: { status: 'OK', timestamp: '2026-01-19T...' }
 ```
 
 **Example Document**:
+
 ```json
 {
   "_id": "507f1f77bcf86cd799439012",
@@ -1087,15 +1156,16 @@ Response: { status: 'OK', timestamp: '2026-01-19T...' }
 
 ```javascript
 // Users collection
-db.users.createIndex({ email: 1 })  // Unique email lookup
+db.users.createIndex({ email: 1 }); // Unique email lookup
 
 // Tasks collection
-db.tasks.createIndex({ userId: 1 })      // Find tasks by user
-db.tasks.createIndex({ status: 1 })      // Filter by status
-db.tasks.createIndex({ userId: 1, status: 1 })  // Compound index
+db.tasks.createIndex({ userId: 1 }); // Find tasks by user
+db.tasks.createIndex({ status: 1 }); // Filter by status
+db.tasks.createIndex({ userId: 1, status: 1 }); // Compound index
 ```
 
 **Impact of Indexes**:
+
 - Without index: Scans all documents (O(n))
 - With index: Direct lookup (O(log n))
 - For 1 million tasks: 1 million → 20 scans difference
@@ -1107,6 +1177,7 @@ db.tasks.createIndex({ userId: 1, status: 1 })  // Compound index
 ### Authentication Endpoints
 
 #### 1. Register User
+
 ```
 POST /api/v1/auth/register
 Content-Type: application/json
@@ -1138,6 +1209,7 @@ Error Responses:
 ```
 
 #### 2. Login
+
 ```
 POST /api/v1/auth/login
 Content-Type: application/json
@@ -1161,6 +1233,7 @@ Error Responses:
 ```
 
 #### 3. Get Profile
+
 ```
 GET /api/v1/auth/me
 Authorization: Bearer <token>
@@ -1185,6 +1258,7 @@ Error Responses:
 ### Task Endpoints
 
 #### 4. Create Task
+
 ```
 POST /api/v1/tasks
 Authorization: Bearer <token>
@@ -1220,6 +1294,7 @@ Error Responses:
 ```
 
 #### 5. Get All Tasks
+
 ```
 GET /api/v1/tasks?status=pending&priority=high&sort=-createdAt
 Authorization: Bearer <token>
@@ -1252,6 +1327,7 @@ Error Responses:
 ```
 
 #### 6. Get Single Task
+
 ```
 GET /api/v1/tasks/:id
 Authorization: Bearer <token>
@@ -1283,6 +1359,7 @@ Error Responses:
 ```
 
 #### 7. Update Task
+
 ```
 PUT /api/v1/tasks/:id
 Authorization: Bearer <token>
@@ -1318,6 +1395,7 @@ Error Responses:
 ```
 
 #### 8. Delete Task
+
 ```
 DELETE /api/v1/tasks/:id
 Authorization: Bearer <token>
@@ -1336,6 +1414,7 @@ Error Responses:
 ```
 
 #### 9. Get Task Statistics
+
 ```
 GET /api/v1/tasks/stats/summary
 Authorization: Bearer <token>
@@ -1368,6 +1447,7 @@ Error Responses:
 ```
 
 #### 10. Health Check
+
 ```
 GET /api/v1/health
 
@@ -1385,6 +1465,7 @@ Response (200):
 ### JWT Flow
 
 **Step 1: User Registers**
+
 ```
 Client sends:
 POST /auth/register
@@ -1397,6 +1478,7 @@ Server returns token to client
 ```
 
 **Step 2: User Logs In**
+
 ```
 Client sends:
 POST /auth/login
@@ -1409,6 +1491,7 @@ Server returns token to client
 ```
 
 **Step 3: User Makes Authenticated Request**
+
 ```
 Client sends:
 GET /tasks
@@ -1424,6 +1507,7 @@ Server passes to route handler
 ### Password Security
 
 **Bcrypt Hashing Process**:
+
 ```
 Password: "myPassword123"
         ↓
@@ -1439,6 +1523,7 @@ On login, bcrypt compares:
 ```
 
 **Why Bcrypt?**
+
 - Slow by design (intentional computational cost)
 - Salt prevents rainbow table attacks
 - Automatically versioned (current: $2b$)
@@ -1447,6 +1532,7 @@ On login, bcrypt compares:
 ### JWT Security
 
 **Token Structure**:
+
 ```
 Header.Payload.Signature
 
@@ -1461,6 +1547,7 @@ Result: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjUwN2Y...
 ```
 
 **Security Features**:
+
 - Token expires in 7 days
 - Signature prevents tampering (if modified, signature no longer matches)
 - Secret key never shared with client
@@ -1469,20 +1556,22 @@ Result: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjUwN2Y...
 ### RBAC (Role-Based Access Control)
 
 **Current Implementation**:
+
 ```javascript
 // User role attached to request
-req.userRole = user.role  // 'user' or 'admin'
+req.userRole = user.role; // 'user' or 'admin'
 
 // Protected route example
-router.delete('/:id', authenticate, requireRole(['admin']), controller);
+router.delete("/:id", authenticate, requireRole(["admin"]), controller);
 
 // Users can only see their own tasks
 if (task.userId.toString() !== req.userId) {
-  return res.status(403).json({ message: 'Not authorized' });
+  return res.status(403).json({ message: "Not authorized" });
 }
 ```
 
 **Future Enhancement**:
+
 ```javascript
 // Admin features
 - DELETE any user's task
@@ -1494,10 +1583,12 @@ if (task.userId.toString() !== req.userId) {
 ### Secrets Management
 
 **Current (Development)**:
+
 - Stored in .env file (not committed to Git)
 - .gitignore prevents accidental commit
 
 **Production**:
+
 - Store in environment variables (AWS Secrets Manager, Azure Key Vault)
 - Use strong JWT_SECRET (32+ random characters)
 - Rotate secrets periodically
@@ -1510,6 +1601,7 @@ if (task.userId.toString() !== req.userId) {
 ### Error Response Format
 
 **All errors return**:
+
 ```json
 {
   "success": false,
@@ -1520,38 +1612,41 @@ if (task.userId.toString() !== req.userId) {
 
 ### Error Types and Status Codes
 
-| Status | Type | Example |
-|--------|------|---------|
-| 400 | Validation Error | Missing required field |
-| 401 | Authentication Error | Invalid or expired token |
-| 403 | Authorization Error | User not task owner |
-| 404 | Not Found | Task doesn't exist |
-| 409 | Conflict | Email already registered |
-| 500 | Server Error | Database connection failed |
+| Status | Type                 | Example                    |
+| ------ | -------------------- | -------------------------- |
+| 400    | Validation Error     | Missing required field     |
+| 401    | Authentication Error | Invalid or expired token   |
+| 403    | Authorization Error  | User not task owner        |
+| 404    | Not Found            | Task doesn't exist         |
+| 409    | Conflict             | Email already registered   |
+| 500    | Server Error         | Database connection failed |
 
 ### Error Handling Locations
 
 **1. Schema Level** (Mongoose):
+
 ```javascript
 // Validation happens before save
 const userSchema = new Schema({
   email: { required: true, unique: true },
-  password: { minlength: 6 }
+  password: { minlength: 6 },
 });
 // Throws ValidationError if constraints violated
 ```
 
 **2. Controller Level**:
+
 ```javascript
 try {
   // Business logic
   await task.save();
 } catch (error) {
-  next(error);  // Pass to error handler middleware
+  next(error); // Pass to error handler middleware
 }
 ```
 
 **3. Middleware Level**:
+
 ```javascript
 const authenticate = (req, res, next) => {
   try {
@@ -1566,6 +1661,7 @@ const authenticate = (req, res, next) => {
 ```
 
 **4. Global Error Handler**:
+
 ```javascript
 const errorHandler = (err, req, res, next) => {
   // Catches all uncaught errors
@@ -1575,14 +1671,14 @@ const errorHandler = (err, req, res, next) => {
 
 ### Common Errors During Development
 
-| Error | Cause | Solution |
-|-------|-------|----------|
-| MongoDB Connection Error | Database offline | Check connection string, verify IP whitelist |
-| JWT Expired | Token older than 7 days | User must login again |
-| Invalid Token | Token tampered with | Verify JWT_SECRET matches |
-| Duplicate Key Error | Email already exists | Use different email or login |
-| ValidationError | Missing required field | Check request body has all fields |
-| Authorization Failed | User not task owner | User can only modify own tasks |
+| Error                    | Cause                   | Solution                                     |
+| ------------------------ | ----------------------- | -------------------------------------------- |
+| MongoDB Connection Error | Database offline        | Check connection string, verify IP whitelist |
+| JWT Expired              | Token older than 7 days | User must login again                        |
+| Invalid Token            | Token tampered with     | Verify JWT_SECRET matches                    |
+| Duplicate Key Error      | Email already exists    | Use different email or login                 |
+| ValidationError          | Missing required field  | Check request body has all fields            |
+| Authorization Failed     | User not task owner     | User can only modify own tasks               |
 
 ---
 
@@ -1598,8 +1694,8 @@ app.use(express.json());
 app.use(cors());
 
 // 3. Routes
-app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/tasks', taskRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/tasks", taskRoutes);
 
 // 4. Error handling (must be last)
 app.use(errorHandler);
@@ -1608,6 +1704,7 @@ app.use(errorHandler);
 ### Custom Middleware
 
 **authenticate Middleware**:
+
 ```
 Purpose: Verify JWT and attach user context
 Applied to: All /tasks routes
@@ -1615,6 +1712,7 @@ Flow: Extract token → Verify → Fetch user → Attach to req → Next
 ```
 
 **errorHandler Middleware**:
+
 ```
 Purpose: Catch and format all errors
 Applied to: Global (entire app)
@@ -1624,6 +1722,7 @@ Flow: Catch error → Determine type → Format response → Send
 ### Response Consistency
 
 **Success Response**:
+
 ```json
 {
   "success": true,
@@ -1634,6 +1733,7 @@ Flow: Catch error → Determine type → Format response → Send
 ```
 
 **Error Response**:
+
 ```json
 {
   "success": false,
@@ -1733,6 +1833,7 @@ task-manager-backend/
 ### Code Organization Principles
 
 **Separation of Concerns**:
+
 - Models: Data structure and validation
 - Controllers: Business logic
 - Routes: HTTP endpoint mapping
@@ -1740,11 +1841,13 @@ task-manager-backend/
 - Utils: Reusable helpers
 
 **DRY (Don't Repeat Yourself)**:
+
 - jwtHelper: Centralized token operations
 - errorHandler: Consistent error formatting
 - responseFormatter: Standardized responses
 
 **Scalability**:
+
 - Easy to add new models (User → Admin, Comment)
 - Easy to add new controllers (emailController, notificationController)
 - Easy to add new routes (/api/v1/comments, /api/v1/users)
@@ -1755,6 +1858,7 @@ task-manager-backend/
 ## Key Features Implemented
 
 ### 1. User Authentication
+
 - ✅ Register with email, password, name
 - ✅ Login with email and password
 - ✅ Bcrypt password hashing (10 salt rounds)
@@ -1762,6 +1866,7 @@ task-manager-backend/
 - ✅ Get user profile (protected route)
 
 ### 2. Task Management
+
 - ✅ Create task with title, description, status, priority
 - ✅ Read all tasks with filtering by status/priority
 - ✅ Read single task with ownership verification
@@ -1770,6 +1875,7 @@ task-manager-backend/
 - ✅ Task statistics aggregation
 
 ### 3. Security
+
 - ✅ Password hashing with Bcrypt
 - ✅ JWT-based authentication
 - ✅ Authorization (ownership verification)
@@ -1778,6 +1884,7 @@ task-manager-backend/
 - ✅ Error messages don't leak sensitive info
 
 ### 4. Database
+
 - ✅ MongoDB Atlas cloud database
 - ✅ Mongoose ODM with schema validation
 - ✅ Indexes for query optimization
@@ -1785,6 +1892,7 @@ task-manager-backend/
 - ✅ Automatic timestamps (createdAt, updatedAt)
 
 ### 5. API Design
+
 - ✅ RESTful endpoints (/api/v1/resource)
 - ✅ HTTP method mapping (GET, POST, PUT, DELETE)
 - ✅ Consistent response format
@@ -1793,6 +1901,7 @@ task-manager-backend/
 - ✅ Request body validation
 
 ### 6. Development
+
 - ✅ Hot reload with nodemon
 - ✅ Environment configuration with dotenv
 - ✅ CORS enabled for frontend requests
@@ -1800,6 +1909,7 @@ task-manager-backend/
 - ✅ Clean code structure
 
 ### 7. Documentation
+
 - ✅ README.md with setup instructions
 - ✅ API_DESIGN.md with architecture
 - ✅ Postman collection with examples
@@ -1807,6 +1917,7 @@ task-manager-backend/
 - ✅ Code comments explaining logic
 
 ### 8. Deployment
+
 - ✅ GitHub repository created
 - ✅ All code committed and pushed
 - ✅ .gitignore protecting sensitive files
@@ -1818,9 +1929,11 @@ task-manager-backend/
 ## Interview Questions & Answers
 
 ### Question 1: Architecture Overview
+
 **Q: Walk us through the architecture of your project.**
 
 A: The project follows a layered architecture:
+
 - **Models Layer**: Mongoose schemas (User, Task) with validation
 - **Controllers Layer**: Business logic handling registration, login, CRUD
 - **Routes Layer**: HTTP endpoint mapping to controllers
@@ -1834,9 +1947,11 @@ API: RESTful endpoints with versioning (/api/v1/)
 The separation of concerns makes it easy to test, maintain, and scale.
 
 ### Question 2: Authentication Implementation
+
 **Q: How did you implement authentication?**
 
 A: Three-part process:
+
 1. **Registration**: User sends email/password → Bcrypt hashes password (10 salt rounds) → Store hash in DB → Generate JWT token
 2. **Login**: User sends credentials → Find user → Bcrypt compares entered password with stored hash → Generate token
 3. **Protected Routes**: Token in "Authorization: Bearer <token>" header → JWT middleware verifies signature → Attach userId to request
@@ -1844,9 +1959,11 @@ A: Three-part process:
 JWT tokens expire in 7 days. Passwords are hashed irreversibly using Bcrypt.
 
 ### Question 3: Security Measures
+
 **Q: What security measures did you implement?**
 
 A:
+
 1. **Password Security**: Bcrypt hashing with 10 salt rounds
 2. **Token Security**: JWT with HS256 algorithm, expires in 7 days
 3. **Authorization**: User can only access own tasks (userId verification)
@@ -1857,13 +1974,16 @@ A:
 8. **RBAC**: Role-based access control framework ready for admin features
 
 ### Question 4: Database Design
+
 **Q: How did you design the database schema?**
 
 A: Two main collections:
-- **Users**: _id, name, email (unique), password (hashed), role, createdAt
-- **Tasks**: _id, title, description, status (enum), priority (enum), userId (reference), dueDate, timestamps
+
+- **Users**: \_id, name, email (unique), password (hashed), role, createdAt
+- **Tasks**: \_id, title, description, status (enum), priority (enum), userId (reference), dueDate, timestamps
 
 Indexes created on:
+
 - userId: ~100x faster user task lookup
 - status: ~50x faster filtering
 - Compound index (userId, status) for common queries
@@ -1871,15 +1991,18 @@ Indexes created on:
 Schema validation enforces required fields and enum values at database level.
 
 ### Question 5: Error Handling
+
 **Q: How do you handle errors throughout the application?**
 
 A: Four-level error handling:
+
 1. **Schema Level**: Mongoose validates data types and constraints
 2. **Controller Level**: Try-catch blocks catch database errors
 3. **Middleware Level**: JWT middleware catches token errors
 4. **Global Handler**: errorHandler middleware formats all errors consistently
 
 Error types handled:
+
 - ValidationError: 400 (missing/invalid fields)
 - DuplicateKey: 409 (email already exists)
 - JWT errors: 401 (invalid/expired token)
@@ -1887,15 +2010,18 @@ Error types handled:
 - Default: 500 (server error)
 
 ### Question 6: Testing Approach
+
 **Q: How would you test this API?**
 
 A: Used Postman collection with:
+
 - 10 endpoints fully configured
 - Environment variables for baseUrl and token
 - Auto-token save functionality
 - Pre-request and test scripts
 
 Testing sequence:
+
 1. Register user → Get token
 2. Login → Verify token
 3. Create task → Verify creation
@@ -1905,30 +2031,36 @@ Testing sequence:
 Could add automated testing with Jest/Mocha.
 
 ### Question 7: Scalability
+
 **Q: How would you scale this application?**
 
 A: Short-term:
+
 - Add Redis caching for frequently accessed tasks
 - Implement pagination for large task lists
 - Add rate limiting to prevent abuse
 - Use connection pooling for database
 
 Medium-term:
+
 - Separate read/write databases
 - Implement message queue (RabbitMQ) for heavy operations
 - Add search engine (Elasticsearch) for full-text search
 - Implement API analytics and monitoring
 
 Long-term:
+
 - Microservices architecture
 - Event-driven architecture
 - GraphQL API alongside REST
 - Real-time updates with WebSockets
 
 ### Question 8: Production Deployment
+
 **Q: How would you prepare this for production?**
 
 A:
+
 1. **Environment**:
    - Change NODE_ENV to 'production'
    - Generate strong JWT_SECRET (32+ random characters)
@@ -1959,9 +2091,11 @@ A:
    - Uptime monitoring
 
 ### Question 9: Challenges Faced
+
 **Q: What challenges did you face and how did you overcome them?**
 
 A:
+
 1. **Middleware Order**: Initially had error handler before routes. Fixed by placing it last.
 2. **Route Conflicts**: /stats endpoint conflicted with /:id. Fixed by placing stats before dynamic routes.
 3. **Ownership Verification**: Ensured users can only access own tasks by comparing userId
@@ -1969,9 +2103,11 @@ A:
 5. **Token Refresh**: 7-day expiration requires re-login. Could implement refresh tokens for better UX.
 
 ### Question 10: What Would You Add?
+
 **Q: What features would you add given more time?**
 
 A:
+
 1. **Task Categories**: Organize tasks by project/category
 2. **Subtasks**: Break tasks into smaller items
 3. **Collaborators**: Share tasks and assign to team members
@@ -1988,6 +2124,7 @@ A:
 ## Deployment Checklist
 
 ### Pre-Deployment
+
 - [ ] All tests passing
 - [ ] No console.log() statements (use proper logging)
 - [ ] No hardcoded secrets in code
@@ -1998,6 +2135,7 @@ A:
 - [ ] No deprecated dependencies
 
 ### Configuration
+
 - [ ] NODE_ENV set to 'production'
 - [ ] Strong JWT_SECRET generated (32+ random chars)
 - [ ] Database backed up and replicated
@@ -2008,6 +2146,7 @@ A:
 - [ ] HTTPS/TLS certificate installed
 
 ### Deployment
+
 - [ ] Code pushed to GitHub
 - [ ] Docker image created (optional)
 - [ ] Deployed to hosting platform (AWS/GCP/Azure)
@@ -2018,6 +2157,7 @@ A:
 - [ ] Auto-scaling policies configured
 
 ### Post-Deployment
+
 - [ ] Monitor error rates
 - [ ] Check server performance metrics
 - [ ] Verify database performance
@@ -2034,27 +2174,32 @@ A:
 ### For Interview Preparation
 
 **1. First Reading** (30 minutes):
+
 - Read sections: Overview, Architecture, Technology Stack
 - Understand the big picture
 - Know what problem you're solving
 
 **2. Second Reading** (1 hour):
+
 - Read: Development Steps
 - Understand each step and why it was done
 - Review the code in each section
 
 **3. Third Reading** (1 hour):
+
 - Read: API Endpoints, Authentication & Security
 - Memorize key endpoints
 - Understand security flow
 
 **4. Practice** (2 hours):
+
 - Clone repository from GitHub
 - Run `npm install && npm run dev`
 - Test endpoints in Postman
 - Try modifying code and see effects
 
 **5. Final Review** (30 minutes):
+
 - Read: Interview Questions & Answers
 - Prepare your own answers
 - Practice explaining architecture aloud
@@ -2094,6 +2239,7 @@ This Task Manager Backend API represents a complete, production-ready implementa
 - Deployment and DevOps practices
 
 The project is ready for:
+
 - Portfolio demonstrations
 - Internship assignment submission
 - Interview discussions
